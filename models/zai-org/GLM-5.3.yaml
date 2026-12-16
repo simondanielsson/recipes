@@ -4,7 +4,7 @@ meta:
   provider: "GLM (Z-AI)"
   description: "GLM-5.3 — Frontier Coding with Emergent Cyber Capabilities"
   date_added: 2026-08-28
-  date_updated: 2026-10-15
+  date_updated: 2026-12-16
   difficulty: advanced
   tasks:
     - text
@@ -219,6 +219,10 @@ hardware_overrides:
     extra_env:
       VLLM_ROCM_USE_AITER: "1"
       VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS: "1"
+  mi350x: &gfx950_sparse_mla
+    extra_env:
+      VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA: "1"
+  mi355x: *gfx950_sparse_mla
   # Shared by 950PR 8x (8×128 GB). last-wins shadows --kv-cache-dtype fp8_e4m3
   # from base_args; SFA on 950 needs --block-size 512.
   npu:
@@ -320,6 +324,11 @@ guide: |
   On 8x MI350X with the same image and settings, it reports a 2,013,072-token KV cache and
   3.84x maximum concurrency, and MTP's mean acceptance length is 3.19 with 5 tokens drafted
   per step on a 512-token greedy generation.
+
+  On MI350X/MI355X (gfx950), the command builder also sets `VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA=1`,
+  which runs sparse MLA on AITER's Triton kernel. On vLLM builds that include
+  [vllm-project/vllm#70230](https://github.com/vllm-project/vllm/pull/70230), this also lets long
+  prefills shard by token across TP ranks (ShardQ).
 
   ### FP8 on 8xB200 (full 1M context)
 
